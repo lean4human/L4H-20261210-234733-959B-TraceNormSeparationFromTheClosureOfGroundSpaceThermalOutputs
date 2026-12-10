@@ -24,6 +24,30 @@
           "value": "它把 c1 中的精确反驳加强为闭包分离，说明冷却输出未必能被有限基态空间热操作的输出逼近。\n\n它把 c2 的布居数记账与 c3 的间隙结合起来，并借助纯化论证；再用偏迹下迹范数的收缩性与纯态迹距离公式，得到距离的一致下界。闭包结论直接由该一致下界得出。"
         }
       },
+      "review": {
+        "boundary_cases": "Strict inequality; all finite ancillas and ground degeneracies included.",
+        "correspondence": {
+          "conclusion": "$\\|\\tau-\\sigma\\|_1>10^{-8}$ for every such output; consequently $\\sigma$ is not in the closure of the set of thermal outputs (the closure statement is an immediate consequence of the uniform bound).",
+          "correspondence": "The trace-norm inequality ‖A‖_1 > c is encoded as ∃ unitary W with c < |Tr(W A)|; since ‖A‖_1 = max over unitaries of |Tr(WA)| (attained by the polar unitary), this is exactly equivalent. Applied to A = ngThermalOut U e ngRho − (1/4)•ngC for every m>0, e and energy-conserving U with H_S = diag(0,1,3,7), it states Corollary cor:robust with the strict bound 10⁻⁸.",
+          "definitions": "Thermal model as in c1; $\\rho$ uniform pure state, $\\sigma=C/4$, $H_S=\\diag(0,1,3,7)$. $\\|A\\|_1$ is the trace norm (sum of singular values).",
+          "hypotheses": "$U$ unitary and commuting with $H_S\\otimes I+I\\otimes H_A$.",
+          "reviewer": "site-review-DAPCBEEUKRP6gx-qOBUdRyA3k5VjgGV42y7uq_BySHA",
+          "scope": "Original curated target direct-406d1b45013239f02745a753 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+          "source_statement": "With the thermal model of c1 and the data $\\rho$ (uniform pure state), $\\sigma=C/4$, $H_S=\\operatorname{diag}(0,1,3,7)$: for every ancilla dimension $m\\ge1$, every choice of ancilla energies, and every energy-conserving unitary $U$, the output $\\tau=\\mathcal T(\\rho)$ satisfies $\\|\\tau-\\sigma\\|_1>10^{-8}$, where $\\|\\cdot\\|_1$ is the trace norm. In particular $\\sigma$ is outside the closure of the set of such thermal outputs."
+        },
+        "dependencies": "Lemma lem:blocks (c2) population-matrix bookkeeping, Lemma lem:gap (c3), purification, trace-norm contraction under partial trace, pure-state trace distance formula.",
+        "domains": "Ancilla dimension $m\\ge1$, energies $e\\in\\mathbb R^m$, $U$ complex $4m\\times4m$.",
+        "evidence": {
+          "audit_sha256": "97a70c9999765883a18dad21bc326602bb9e07b296a50abb98bf43a6d839826d",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ae355f47d09d3de23d845ee276b478a75d660c05c8a155af8faa51e78d16e448"
+        },
+        "nonvacuity": "Thermal operations exist (e.g. $U=I$), so the universal statement is not vacuous.",
+        "preparer": "site-publication-0e25321a052df4c2d72172c6a14bb5d260823be2",
+        "reviewer": "site-review-DAPCBEEUKRP6gx-qOBUdRyA3k5VjgGV42y7uq_BySHA",
+        "source_sha256": "04113cffeaa0848bb374c1c7f2a91502a6bc16b07358c6ba347f85065b2e6301",
+        "target_digest": "17b919dc202db06a23ac2eee5f5b9b013aef56d5b791ad2cf6fb35034d8b6fd7"
+      },
       "source": {
         "authors": [
           "Haobo Ma",
@@ -35,7 +59,7 @@
         "revision": "0e25321a052df4c2d72172c6a14bb5d260823be2",
         "sha256": "04113cffeaa0848bb374c1c7f2a91502a6bc16b07358c6ba347f85065b2e6301"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "17b919dc202db06a23ac2eee5f5b9b013aef56d5b791ad2cf6fb35034d8b6fd7"
     }
   }
