@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-234733-959B-TraceNormSeparationFromTheClosureOfGroundSpaceThermalOutputs",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "With the thermal model of c1 and the data $\\rho$ (uniform pure state), $\\sigma=C/4$, $H_S=\\operatorname{diag}(0,1,3,7)$: for every ancilla dimension $m\\ge1$, every choice of ancilla energies, and every energy-conserving unitary $U$, the output $\\tau=\\mathcal T(\\rho)$ satisfies $\\|\\tau-\\sigma\\|_1>10^{-8}$, where $\\|\\cdot\\|_1$ is the trace norm. In particular $\\sigma$ is outside the closure of the set of such thermal outputs.",
+          "title": "Trace-norm separation from the closure of ground-space thermal outputs",
+          "value": "It strengthens the exact refutation of c1 to closure separation. Cooling outputs therefore need not be approximable by finite ground-space thermal outputs.\n\nIt combines the population bookkeeping of c2 with the gap of c3 and a purification argument. Trace-norm contraction under partial trace and the pure-state trace-distance formula then give a uniform lower bound on the distance. The closure statement follows directly from the uniform bound."
+        },
+        "zh": {
+          "statement": "在 c1 的热模型与数据（$\\rho$ 为均匀纯态，$\\sigma=C/4$，$H_S=\\operatorname{diag}(0,1,3,7)$）下：对任意辅助系统维数 $m\\ge1$、任意辅助系统能量及任意能量守恒酉算子 $U$，输出 $\\tau=\\mathcal T(\\rho)$ 满足 $\\|\\tau-\\sigma\\|_1>10^{-8}$，其中 $\\|\\cdot\\|_1$ 为迹范数。特别地，$\\sigma$ 位于此类热操作输出集合的闭包之外。",
+          "title": "与基态空间热操作输出闭包的迹范数分离",
+          "value": "它把 c1 中的精确反驳加强为闭包分离，说明冷却输出未必能被有限基态空间热操作的输出逼近。\n\n它把 c2 的布居数记账与 c3 的间隙结合起来，并借助纯化论证；再用偏迹下迹范数的收缩性与纯态迹距离公式，得到距离的一致下界。闭包结论直接由该一致下界得出。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "locator": "Manuscript lines 216–218",
+        "path": "README.md",
+        "prior_credit": "Haobo Ma and Wenlin Zhang (this note).",
+        "revision": "0e25321a052df4c2d72172c6a14bb5d260823be2",
+        "sha256": "04113cffeaa0848bb374c1c7f2a91502a6bc16b07358c6ba347f85065b2e6301"
+      },
+      "state": "preparing",
+      "target_digest": "17b919dc202db06a23ac2eee5f5b9b013aef56d5b791ad2cf6fb35034d8b6fd7"
+    }
+  }
 }
