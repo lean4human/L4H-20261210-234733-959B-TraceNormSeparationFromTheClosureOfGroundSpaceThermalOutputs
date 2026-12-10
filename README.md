@@ -1,3 +1,19 @@
+# Trace-norm separation from the closure of ground-space thermal outputs
+
+## Original statement
+
+With the thermal model of c1 and the data $\rho$ (uniform pure state), $\sigma=C/4$, $H_S=\operatorname{diag}(0,1,3,7)$: for every ancilla dimension $m\ge1$, every choice of ancilla energies, and every energy-conserving unitary $U$, the output $\tau=\mathcal T(\rho)$ satisfies $\|\tau-\sigma\|_1>10^{-8}$, where $\|\cdot\|_1$ is the trace norm. In particular $\sigma$ is outside the closure of the set of such thermal outputs.
+
+## Source or original work
+
+The cited manuscript, version 3.
+
+## Definitions and assumptions
+
+$U$ unitary and commuting with $H_S\otimes I+I\otimes H_A$.
+
+[Portal preparation and Lean input](lean/preparation/portal-publication/README.md)
+
 # Lean4Human Proof Workspace
 
 **English** · [简体中文](#简体中文)
