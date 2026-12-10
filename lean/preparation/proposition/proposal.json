@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "With the thermal model of c1 and the data $\\rho$ (uniform pure state), $\\sigma=C/4$, $H_S=\\operatorname{diag}(0,1,3,7)$: for every ancilla dimension $m\\ge1$, every choice of ancilla energies, and every energy-conserving unitary $U$, the output $\\tau=\\mathcal T(\\rho)$ satisfies $\\|\\tau-\\sigma\\|_1>10^{-8}$, where $\\|\\cdot\\|_1$ is the trace norm. In particular $\\sigma$ is outside the closure of the set of such thermal outputs.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\nopen Matrix\n\n-- Thermal model, note.tex Eq. (eq:thermal):\n--   T(ρ) = Tr_A[U(ρ ⊗ P_0/g)U†], [U, H_S ⊗ I + I ⊗ H_A] = 0,\n-- with H_A on a nonzero finite-dimensional space, P_0 its full ground-space\n-- projector, g = Tr P_0. The ancilla Hamiltonian is written in an eigenbasis,\n-- H_A = diag(e) (WLOG: conjugating the ancilla by a unitary leaves T unchanged).\n\n/-- `a` lies in the ground eigenspace of `H_A = diag(e)` (minimal energy). -/\ndef ngGround {m : ℕ} (e : Fin m → ℝ) (a : Fin m) : Prop := ∀ b, e a ≤ e b\n\n/-- Ground degeneracy `g = Tr P_0`. -/\nnoncomputable def ngGroundDeg {m : ℕ} (e : Fin m → ℝ) : ℕ := by\n  classical exact (Finset.univ.filter (fun a => ngGround e a)).card\n\n/-- Full ground-space projector `P_0` of `H_A = diag(e)`. -/\nnoncomputable def ngGroundProj {m : ℕ} (e : Fin m → ℝ) : Matrix (Fin m) (Fin m) ℂ := by\n  classical exact Matrix.diagonal (fun a => if ngGround e a then 1 else 0)\n\n/-- Total Hamiltonian `H_S ⊗ I + I ⊗ H_A` with `H_S = diag(E)`, `H_A = diag(e)`. -/\nnoncomputable def ngTotalH {n m : ℕ} (E : Fin n → ℝ) (e : Fin m → ℝ) :\n    Matrix (Fin n × Fin m) (Fin n × Fin m) ℂ :=\n  Matrix.kroneckerMap (· * ·) (Matrix.diagonal (fun j => (E j : ℂ)))\n      (1 : Matrix (Fin m) (Fin m) ℂ) +\n    Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin n) (Fin n) ℂ)\n      (Matrix.diagonal (fun a => (e a : ℂ)))\n\n/-- `Tr_A[U (ρ ⊗ ω) U†]` (partial trace over the ancilla). -/\nnoncomputable def ngOut {n m : ℕ} (U : Matrix (Fin n × Fin m) (Fin n × Fin m) ℂ)\n    (ρ : Matrix (Fin n) (Fin n) ℂ) (ω : Matrix (Fin m) (Fin m) ℂ) :\n    Matrix (Fin n) (Fin n) ℂ :=\n  fun j k => ∑ a, (U * Matrix.kroneckerMap (· * ·) ρ ω * star U) (j, a) (k, a)\n\n/-- The ground-space thermal output `Tr_A[U(ρ ⊗ P_0/g)U†]`. -/\nnoncomputable def ngThermalOut {n m : ℕ} (U : Matrix (Fin n × Fin m) (Fin n × Fin m) ℂ)\n    (e : Fin m → ℝ) (ρ : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  ngOut U ρ (((ngGroundDeg e : ℂ))⁻¹ • ngGroundProj e)\n\n/-- `U` is an energy-conserving unitary on system ⊗ ancilla: unitary and\n`[U, H_S ⊗ I + I ⊗ H_A] = 0`. -/\ndef ngEnergyConserving {n m : ℕ} (E : Fin n → ℝ) (e : Fin m → ℝ)\n    (U : Matrix (Fin n × Fin m) (Fin n × Fin m) ℂ) : Prop :=\n  U ∈ Matrix.unitaryGroup (Fin n × Fin m) ℂ ∧ U * ngTotalH E e = ngTotalH E e * U\n\n/-- `‖A‖_1 > c`, using the variational formula `‖A‖_1 = max_{W unitary} |Tr(W A)|`\nfor the trace norm (sum of singular values). -/\ndef ngTraceNormGt {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (c : ℝ) : Prop :=\n  ∃ W : Matrix (Fin n) (Fin n) ℂ, W ∈ Matrix.unitaryGroup (Fin n) ℂ ∧ c < ‖Matrix.trace (W * A)‖\n\n/-- `B` of note.tex Eq. (eq:data). -/\nnoncomputable def ngB : Matrix (Fin 4) (Fin 2) ℂ :=\n  !![1, 0; 0, 1; 3/5, 4/5; 3/5, 4/5 * Complex.I]\n\n/-- `C = B B†` of Eq. (eq:data). -/\nnoncomputable def ngC : Matrix (Fin 4) (Fin 4) ℂ := ngB * ngBᴴ\n\n/-- `ρ = |+⟩⟨+|`, `|+⟩ = (1/2) ∑_j |j⟩`. -/\nnoncomputable def ngRho : Matrix (Fin 4) (Fin 4) ℂ := Matrix.of fun _ _ => (1 / 4 : ℂ)\n\n/-- Corollary (cor:robust): with `H_S = diag(0,1,3,7)`, every ground-space thermal output\n`τ = T(ρ)` satisfies `‖τ - σ‖_1 > 10⁻⁸`, where `σ = C/4`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ), 0 < m →\n  ∀ (e : Fin m → ℝ) (U : Matrix (Fin 4 × Fin m) (Fin 4 × Fin m) ℂ),\n    ngEnergyConserving ![0, 1, 3, 7] e U →\n    ngTraceNormGt (ngThermalOut U e ngRho - (1 / 4 : ℂ) • ngC) (1 / 10 ^ 8)\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-0e25321a052df4c2d72172c6a14bb5d260823be2",
+  "reading": {
+    "en": {
+      "contribution": "It combines the population bookkeeping of c2 with the gap of c3 and a purification argument. Trace-norm contraction under partial trace and the pure-state trace-distance formula then give a uniform lower bound on the distance. The closure statement follows directly from the uniform bound.",
+      "credit": "Haobo Ma and Wenlin Zhang (this note).",
+      "motivation": "It strengthens the exact refutation of c1 to closure separation. Cooling outputs therefore need not be approximable by finite ground-space thermal outputs.",
+      "statement": "With the thermal model of c1 and the data $\\rho$ (uniform pure state), $\\sigma=C/4$, $H_S=\\operatorname{diag}(0,1,3,7)$: for every ancilla dimension $m\\ge1$, every choice of ancilla energies, and every energy-conserving unitary $U$, the output $\\tau=\\mathcal T(\\rho)$ satisfies $\\|\\tau-\\sigma\\|_1>10^{-8}$, where $\\|\\cdot\\|_1$ is the trace norm. In particular $\\sigma$ is outside the closure of the set of such thermal outputs.",
+      "title": "Trace-norm separation from the closure of ground-space thermal outputs"
+    },
+    "zh": {
+      "contribution": "它把 c2 的布居数记账与 c3 的间隙结合起来，并借助纯化论证；再用偏迹下迹范数的收缩性与纯态迹距离公式，得到距离的一致下界。闭包结论直接由该一致下界得出。",
+      "credit": "Haobo Ma 与 Wenlin Zhang（本文）。",
+      "motivation": "它把 c1 中的精确反驳加强为闭包分离，说明冷却输出未必能被有限基态空间热操作的输出逼近。",
+      "statement": "在 c1 的热模型与数据（$\\rho$ 为均匀纯态，$\\sigma=C/4$，$H_S=\\operatorname{diag}(0,1,3,7)$）下：对任意辅助系统维数 $m\\ge1$、任意辅助系统能量及任意能量守恒酉算子 $U$，输出 $\\tau=\\mathcal T(\\rho)$ 满足 $\\|\\tau-\\sigma\\|_1>10^{-8}$，其中 $\\|\\cdot\\|_1$ 为迹范数。特别地，$\\sigma$ 位于此类热操作输出集合的闭包之外。",
+      "title": "与基态空间热操作输出闭包的迹范数分离"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-234733-959B-TraceNormSeparationFromTheClosureOfGroundSpaceThermalOutputs",
+  "review_scope": {
+    "boundary_cases": "Strict inequality; all finite ancillas and ground degeneracies included.",
+    "correspondence": {
+      "conclusion": "$\\|\\tau-\\sigma\\|_1>10^{-8}$ for every such output; consequently $\\sigma$ is not in the closure of the set of thermal outputs (the closure statement is an immediate consequence of the uniform bound).",
+      "correspondence": "The trace-norm inequality ‖A‖_1 > c is encoded as ∃ unitary W with c < |Tr(W A)|; since ‖A‖_1 = max over unitaries of |Tr(WA)| (attained by the polar unitary), this is exactly equivalent. Applied to A = ngThermalOut U e ngRho − (1/4)•ngC for every m>0, e and energy-conserving U with H_S = diag(0,1,3,7), it states Corollary cor:robust with the strict bound 10⁻⁸.",
+      "definitions": "Thermal model as in c1; $\\rho$ uniform pure state, $\\sigma=C/4$, $H_S=\\diag(0,1,3,7)$. $\\|A\\|_1$ is the trace norm (sum of singular values).",
+      "hypotheses": "$U$ unitary and commuting with $H_S\\otimes I+I\\otimes H_A$.",
+      "reviewer": "site-review-DAPCBEEUKRP6gx-qOBUdRyA3k5VjgGV42y7uq_BySHA",
+      "scope": "Original curated target direct-406d1b45013239f02745a753 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "With the thermal model of c1 and the data $\\rho$ (uniform pure state), $\\sigma=C/4$, $H_S=\\operatorname{diag}(0,1,3,7)$: for every ancilla dimension $m\\ge1$, every choice of ancilla energies, and every energy-conserving unitary $U$, the output $\\tau=\\mathcal T(\\rho)$ satisfies $\\|\\tau-\\sigma\\|_1>10^{-8}$, where $\\|\\cdot\\|_1$ is the trace norm. In particular $\\sigma$ is outside the closure of the set of such thermal outputs."
+    },
+    "dependencies": "Lemma lem:blocks (c2) population-matrix bookkeeping, Lemma lem:gap (c3), purification, trace-norm contraction under partial trace, pure-state trace distance formula.",
+    "domains": "Ancilla dimension $m\\ge1$, energies $e\\in\\mathbb R^m$, $U$ complex $4m\\times4m$.",
+    "nonvacuity": "Thermal operations exist (e.g. $U=I$), so the universal statement is not vacuous.",
+    "preparer": "site-publication-0e25321a052df4c2d72172c6a14bb5d260823be2",
+    "reviewer": "site-review-DAPCBEEUKRP6gx-qOBUdRyA3k5VjgGV42y7uq_BySHA",
+    "source_sha256": "04113cffeaa0848bb374c1c7f2a91502a6bc16b07358c6ba347f85065b2e6301",
+    "target_digest": "17b919dc202db06a23ac2eee5f5b9b013aef56d5b791ad2cf6fb35034d8b6fd7"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 216–218",
+    "path": "README.md",
+    "prior_credit": "Haobo Ma and Wenlin Zhang (this note).",
+    "revision": "0e25321a052df4c2d72172c6a14bb5d260823be2",
+    "sha256": "04113cffeaa0848bb374c1c7f2a91502a6bc16b07358c6ba347f85065b2e6301"
+  },
+  "source_digest": "04113cffeaa0848bb374c1c7f2a91502a6bc16b07358c6ba347f85065b2e6301",
+  "sources": {
+    "README.md": {
+      "sha256": "04113cffeaa0848bb374c1c7f2a91502a6bc16b07358c6ba347f85065b2e6301"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\n\n-- Thermal model, note.tex Eq. (eq:thermal):\n--   T(ρ) = Tr_A[U(ρ ⊗ P_0/g)U†], [U, H_S ⊗ I + I ⊗ H_A] = 0,\n-- with H_A on a nonzero finite-dimensional space, P_0 its full ground-space\n-- projector, g = Tr P_0. The ancilla Hamiltonian is written in an eigenbasis,\n-- H_A = diag(e) (WLOG: conjugating the ancilla by a unitary leaves T unchanged).\n\n/-- `a` lies in the ground eigenspace of `H_A = diag(e)` (minimal energy). -/\ndef ngGround {m : ℕ} (e : Fin m → ℝ) (a : Fin m) : Prop := ∀ b, e a ≤ e b\n\n/-- Ground degeneracy `g = Tr P_0`. -/\nnoncomputable def ngGroundDeg {m : ℕ} (e : Fin m → ℝ) : ℕ := by\n  classical exact (Finset.univ.filter (fun a => ngGround e a)).card\n\n/-- Full ground-space projector `P_0` of `H_A = diag(e)`. -/\nnoncomputable def ngGroundProj {m : ℕ} (e : Fin m → ℝ) : Matrix (Fin m) (Fin m) ℂ := by\n  classical exact Matrix.diagonal (fun a => if ngGround e a then 1 else 0)\n\n/-- Total Hamiltonian `H_S ⊗ I + I ⊗ H_A` with `H_S = diag(E)`, `H_A = diag(e)`. -/\nnoncomputable def ngTotalH {n m : ℕ} (E : Fin n → ℝ) (e : Fin m → ℝ) :\n    Matrix (Fin n × Fin m) (Fin n × Fin m) ℂ :=\n  Matrix.kroneckerMap (· * ·) (Matrix.diagonal (fun j => (E j : ℂ)))\n      (1 : Matrix (Fin m) (Fin m) ℂ) +\n    Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin n) (Fin n) ℂ)\n      (Matrix.diagonal (fun a => (e a : ℂ)))\n\n/-- `Tr_A[U (ρ ⊗ ω) U†]` (partial trace over the ancilla). -/\nnoncomputable def ngOut {n m : ℕ} (U : Matrix (Fin n × Fin m) (Fin n × Fin m) ℂ)\n    (ρ : Matrix (Fin n) (Fin n) ℂ) (ω : Matrix (Fin m) (Fin m) ℂ) :\n    Matrix (Fin n) (Fin n) ℂ :=\n  fun j k => ∑ a, (U * Matrix.kroneckerMap (· * ·) ρ ω * star U) (j, a) (k, a)\n\n/-- The ground-space thermal output `Tr_A[U(ρ ⊗ P_0/g)U†]`. -/\nnoncomputable def ngThermalOut {n m : ℕ} (U : Matrix (Fin n × Fin m) (Fin n × Fin m) ℂ)\n    (e : Fin m → ℝ) (ρ : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  ngOut U ρ (((ngGroundDeg e : ℂ))⁻¹ • ngGroundProj e)\n\n/-- `U` is an energy-conserving unitary on system ⊗ ancilla: unitary and\n`[U, H_S ⊗ I + I ⊗ H_A] = 0`. -/\ndef ngEnergyConserving {n m : ℕ} (E : Fin n → ℝ) (e : Fin m → ℝ)\n    (U : Matrix (Fin n × Fin m) (Fin n × Fin m) ℂ) : Prop :=\n  U ∈ Matrix.unitaryGroup (Fin n × Fin m) ℂ ∧ U * ngTotalH E e = ngTotalH E e * U\n\n/-- `‖A‖_1 > c`, using the variational formula `‖A‖_1 = max_{W unitary} |Tr(W A)|`\nfor the trace norm (sum of singular values). -/\ndef ngTraceNormGt {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (c : ℝ) : Prop :=\n  ∃ W : Matrix (Fin n) (Fin n) ℂ, W ∈ Matrix.unitaryGroup (Fin n) ℂ ∧ c < ‖Matrix.trace (W * A)‖\n\n/-- `B` of note.tex Eq. (eq:data). -/\nnoncomputable def ngB : Matrix (Fin 4) (Fin 2) ℂ :=\n  !![1, 0; 0, 1; 3/5, 4/5; 3/5, 4/5 * Complex.I]\n\n/-- `C = B B†` of Eq. (eq:data). -/\nnoncomputable def ngC : Matrix (Fin 4) (Fin 4) ℂ := ngB * ngBᴴ\n\n/-- `ρ = |+⟩⟨+|`, `|+⟩ = (1/2) ∑_j |j⟩`. -/\nnoncomputable def ngRho : Matrix (Fin 4) (Fin 4) ℂ := Matrix.of fun _ _ => (1 / 4 : ℂ)\n\n/-- Corollary (cor:robust): with `H_S = diag(0,1,3,7)`, every ground-space thermal output\n`τ = T(ρ)` satisfies `‖τ - σ‖_1 > 10⁻⁸`, where `σ = C/4`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ), 0 < m →\n  ∀ (e : Fin m → ℝ) (U : Matrix (Fin 4 × Fin m) (Fin 4 × Fin m) ℂ),\n    ngEnergyConserving ![0, 1, 3, 7] e U →\n    ngTraceNormGt (ngThermalOut U e ngRho - (1 / 4 : ℂ) • ngC) (1 / 10 ^ 8)\n",
+    "state": "preparing",
+    "target_digest": "17b919dc202db06a23ac2eee5f5b9b013aef56d5b791ad2cf6fb35034d8b6fd7"
+  },
+  "target_id": "proposition"
+}
